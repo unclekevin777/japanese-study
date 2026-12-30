@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>測驗N4–N3｜日文學習</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg width="22" height="22" viewBox="0 0 100 100" style="vertical-align:-4px" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="8" fill="#fff" stroke="#ddd"/><circle cx="50" cy="50" r="24" fill="#bc002d"/></svg> 日文學習 <span>JLPT N5–N3</span></div><nav><a href="index.html">首頁</a><a href="kana.html">五十音</a><a href="pronunciation.html">發音規則</a><a href="vocabulary.html">N5單字</a><a href="grammar.html">N5文法</a><a href="vocabulary2.html">N4單字</a><a href="grammar2.html">N4文法</a><a href="vocabulary3.html">N3單字</a><a href="grammar3.html">N3文法</a><a href="flashcards.html">單字閃卡</a><a href="practice.html">測驗N5</a><a href="practice2.html" class=active>測驗N4–N3</a></nav></div></header>
+<main class="wrap">
+<h1>小測驗（N4–N3）</h1>
+<p class="lead">共 20 題：前 10 題是聽力（含短對話，按 🔊 聽題目，可重複聽），後 10 題是閱讀（含短文理解）。點選答案後立即判分並顯示解析。</p>
+<p class="score" id="score">已答 0 / 20 題，答對 0 題</p>
+<div id="quiz"></div>
+<script>
+var QUESTIONS = [{"type": "listen", "q": "聽短對話，選出正確的意思。", "audio": "あしたの かいぎは、ごぜん じゅうじからです。はい、しりょうを じゅんびしておきます。", "options": ["會議改到下午。", "明天會議十點開始，要先準備資料。", "會議取消了。", "資料已經寄出了。"], "ans": 1, "explain": "ごぜんじゅうじ 是上午十點，じゅんびしておきます 是先準備好。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "かぜを ひいたので、きょうは やすませてください。", "options": ["因為感冒，今天請讓我休息。", "今天想早點回家。", "感冒已經好了。", "請幫我買藥。"], "ans": 0, "explain": "かぜをひく 是「感冒」，〜ので 表示原因。"}, {"type": "listen", "q": "聽短對話，選出正確的意思。", "audio": "この しごとは だれが たんとうしますか。わたしが たんとうすることになりました。", "options": ["工作還沒決定負責人。", "由我負責這份工作。", "工作已經完成了。", "請別人負責。"], "ans": 1, "explain": "〜ことになりました 表示已決定由說話者負責。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "でんしゃが おくれた せいで、かいぎに おくれてしまいました。", "options": ["因為電車延誤，會議遲到了。", "會議提早結束了。", "電車停駛了。", "準時到了會議。"], "ans": 0, "explain": "〜せいで 表示負面原因，おくれてしまいました 是不小心遲到了。"}, {"type": "listen", "q": "聽短對話，選出正確的意思。", "audio": "しゅうまつ、てんきが よければ、やまへ いきませんか。いいですね。いきましょう。", "options": ["週末天氣不好，取消爬山。", "邀約週末天氣好就去爬山，對方答應了。", "已經去爬山了。", "不想去爬山。"], "ans": 1, "explain": "〜ば 是假設，〜ませんか 是邀約。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "せんせいの おかげで、しけんに ごうかくできました。", "options": ["因為老師，考試沒通過。", "多虧老師，通過了考試。", "老師參加了考試。", "考試延期了。"], "ans": 1, "explain": "〜おかげで 表示正面原因，ごうかく 是「合格」。"}, {"type": "listen", "q": "聽短對話，選出正確的意思。", "audio": "この ぶんしょうは、むずかしすぎて わかりません。もっと かんたんな ことばで せつめいしましょうか。", "options": ["文章太難看不懂，對方提議用簡單的話說明。", "文章很簡單。", "不想說明。", "已經懂了。"], "ans": 0, "explain": "〜すぎて 是「太……以至於」，〜ましょうか 是提議。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "かんきょうを まもるために、ごみを へらす ひつようが あります。", "options": ["為了保護環境，需要減少垃圾。", "垃圾增加了。", "環境已經被破壞了。", "不需要分類垃圾。"], "ans": 0, "explain": "〜ために 表示目的，ひつようがあります 是「有必要」。"}, {"type": "listen", "q": "聽短對話，選出正確的意思。", "audio": "あたらしい せいどについて、どう おもいますか。べんりな いっぽうで、てつづきが ふくざつだと おもいます。", "options": ["新制度完全沒有缺點。", "新制度方便，但手續複雜。", "反對新制度。", "還不知道新制度。"], "ans": 1, "explain": "いっぽうで 表示另一方面，ふくざつ 是「複雜」。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "あめにも かかわらず、おおくの ひとが あつまりました。", "options": ["因為下雨，沒人來。", "儘管下雨，仍聚集許多人。", "雨停了，人散了。", "活動取消了。"], "ans": 1, "explain": "〜にもかかわらず 是「儘管……仍然……」。"}, {"type": "read", "q": "彼は忙しい＿＿、毎日運動している。（雖然忙，但每天運動）", "options": ["のに", "ので", "から", "ために"], "ans": 0, "explain": "轉折「雖然……卻……」用 のに。"}, {"type": "read", "q": "忘れない＿＿、メモしておいた。（趁還沒忘記，先記下來）", "options": ["うちに", "たびに", "ばかり", "ほど"], "ans": 0, "explain": "〜うちに 表示趁著狀態未改變時做。"}, {"type": "read", "q": "この問題について、意見を＿＿ください。（請告訴我意見）", "options": ["聞かせて", "聞いて", "聞かれて", "聞かせられて"], "ans": 0, "explain": "聞かせてください 是請對方說給我聽。"}, {"type": "read", "q": "国＿＿習慣が違います。（習慣因國家而異）", "options": ["によって", "に対して", "として", "について"], "ans": 0, "explain": "〜によって 表示依情況而不同。"}, {"type": "read", "q": "短文：最近、家で働く人が増えている。通勤の時間がなくなり、家族と過ごす時間が増えたという声も多い。一方で、同僚と話す機会が減ったと感じる人もいる。\n本文的內容最接近？", "options": ["在家工作的人減少了。", "在家工作有好處，也有人覺得與同事交流變少。", "通勤時間變長了。", "大家都不喜歡在家工作。"], "ans": 1, "explain": "一方で 之後提出另一面：與同事說話機會減少。"}, {"type": "read", "q": "短文：この店は、値段が高いわけではない。しかし、駅から遠いため、客が少ない。店主は、もっと宣伝する必要があると考えている。\n店裡客人少的原因是？", "options": ["價格太高。", "離車站遠。", "店主不宣傳。", "東西不好吃。"], "ans": 1, "explain": "わけではない 否定價格高，原因寫的是駅から遠いため。"}, {"type": "read", "q": "「検討する」的意思是？", "options": ["立刻決定", "研議、考慮", "拒絕", "忘記"], "ans": 1, "explain": "検討する 是仔細考慮、研議。"}, {"type": "read", "q": "彼は代表＿＿会議に出席した。（作為代表出席）", "options": ["として", "によって", "に対して", "について"], "ans": 0, "explain": "〜として 表示身分、資格。"}, {"type": "read", "q": "練習すればする＿＿、上手になります。（越練習越進步）", "options": ["ほど", "ばかり", "くらい", "たびに"], "ans": 0, "explain": "〜ば〜ほど 表示越……越……。"}, {"type": "read", "q": "短文：若い世代の価値観は、上の世代と大きく違うと言われる。しかし、家族を大切に思う気持ちは、世代が違っても変わらないのではないか。\n作者想說的是？", "options": ["年輕人不在乎家人。", "價值觀雖不同，珍惜家人的心情不變。", "世代之間完全無法理解。", "價值觀完全相同。"], "ans": 1, "explain": "しかし 之後是作者主張：珍惜家人的心情不因世代而變。"}];
+
+var answered = 0, correct = 0;
+function renderQuiz(){
+  var box = document.getElementById('quiz');
+  QUESTIONS.forEach(function(q, qi){
+    var card = document.createElement('div'); card.className = 'card';
+    var h = document.createElement('h3');
+    h.textContent = (qi+1) + '. ' + (q.type === 'listen' ? '【聽力】' : '【閱讀】') + q.q;
+    card.appendChild(h);
+    if (q.type === 'listen'){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'speak'; b.textContent = '🔊 播放題目';
+      b.onclick = function(){ speak(q.audio); };
+      card.appendChild(b);
+    }
+    q.options.forEach(function(opt, oi){
+      var btnEl = document.createElement('button');
+      btnEl.type = 'button'; btnEl.className = 'opt';
+      btnEl.textContent = '①②③④'[oi] + ' ' + opt;
+      btnEl.onclick = function(){ answer(card, q, oi, btnEl); };
+      card.appendChild(btnEl);
+    });
+    var ex = document.createElement('div'); ex.className = 'explain';
+    ex.textContent = '解析：' + q.explain + (q.type === 'listen' ? '（音檔內容：' + q.audio + '）' : '');
+    card.appendChild(ex);
+    box.appendChild(card);
+  });
+}
+function answer(card, q, oi, btnEl){
+  if (card.dataset.done) return;
+  card.dataset.done = '1';
+  answered++;
+  var opts = card.querySelectorAll('.opt');
+  opts[q.ans].classList.add('correct');
+  if (oi === q.ans){ correct++; } else { btnEl.classList.add('wrong'); }
+  card.querySelector('.explain').style.display = 'block';
+  document.getElementById('score').textContent =
+    '已答 ' + answered + ' / ' + QUESTIONS.length + ' 題，答對 ' + correct + ' 題' +
+    (answered === QUESTIONS.length ? ' — 完成！' : '');
+}
+document.addEventListener('DOMContentLoaded', renderQuiz);
+</script>
+
+</main>
+<footer><div class="wrap">每天一點點，慢慢累積。がんばって！</div></footer>
+<script src="app.js?v=1"></script>
+</body>
+</html>

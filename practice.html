@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>測驗N5｜日文學習</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg width="22" height="22" viewBox="0 0 100 100" style="vertical-align:-4px" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="8" fill="#fff" stroke="#ddd"/><circle cx="50" cy="50" r="24" fill="#bc002d"/></svg> 日文學習 <span>JLPT N5–N3</span></div><nav><a href="index.html">首頁</a><a href="kana.html">五十音</a><a href="pronunciation.html">發音規則</a><a href="vocabulary.html">N5單字</a><a href="grammar.html">N5文法</a><a href="vocabulary2.html">N4單字</a><a href="grammar2.html">N4文法</a><a href="vocabulary3.html">N3單字</a><a href="grammar3.html">N3文法</a><a href="flashcards.html">單字閃卡</a><a href="practice.html" class=active>測驗N5</a><a href="practice2.html">測驗N4–N3</a></nav></div></header>
+<main class="wrap">
+<h1>小測驗（N5）</h1>
+<p class="lead">共 18 題：前 8 題是聽力（按 🔊 聽題目，可重複聽），後 10 題是閱讀（假名讀音、助詞、動詞活用、短句理解）。點選答案後立即判分並顯示解析。</p>
+<p class="score" id="score">已答 0 / 18 題，答對 0 題</p>
+<div id="quiz"></div>
+<script>
+var QUESTIONS = [{"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "わたしは がくせいです。", "options": ["我是老師。", "我是學生。", "我是醫生。", "我是朋友。"], "ans": 1, "explain": "がくせい 是「學生」，です 是禮貌的「是」。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "みずを ください。", "options": ["請給我水。", "水很好喝。", "我不喝水。", "水多少錢？"], "ans": 0, "explain": "〜をください 是「請給我……」。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "あした がっこうへ いきます。", "options": ["昨天去了學校。", "今天在學校。", "明天要去學校。", "不想去學校。"], "ans": 2, "explain": "あした 是「明天」，いきます 是「去」。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "きょうは さむいです。", "options": ["今天很熱。", "今天下雨。", "今天很冷。", "今天風很大。"], "ans": 2, "explain": "さむい 是「冷（天氣）」。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "ともだちと えいがを みました。", "options": ["和朋友看了電影。", "想和朋友看電影。", "朋友在看電影。", "沒和朋友看電影。"], "ans": 0, "explain": "と 是「和」，みました 是「看了」（過去式）。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "でんしゃで えきへ いきます。", "options": ["走路去車站。", "搭電車去車站。", "在車站等電車。", "電車來了。"], "ans": 1, "explain": "で 表示交通工具，でんしゃ 是「電車」。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "この ほんは たかいです。", "options": ["這本書很便宜。", "這本書很新。", "這本書很貴。", "這本書很厚。"], "ans": 2, "explain": "たかい 可表示「貴」或「高」，這裡指價格貴。"}, {"type": "listen", "q": "聽音檔，選出正確的意思。", "audio": "しゅうまつに りょこうしたいです。", "options": ["週末去旅行了。", "週末想去旅行。", "週末不能旅行。", "旅行很累。"], "ans": 1, "explain": "〜たいです 表示「想要……」，しゅうまつ 是「週末」。"}, {"type": "read", "q": "「学生」的讀音是？", "options": ["がくせい", "せんせい", "がっこう", "ともだち"], "ans": 0, "explain": "学生 讀 がくせい；先生 せんせい、学校 がっこう、友達 ともだち。"}, {"type": "read", "q": "「明日」的讀音是？", "options": ["きょう", "きのう", "あした", "あさ"], "ans": 2, "explain": "明日 讀 あした；今日 きょう、昨日 きのう、朝 あさ。"}, {"type": "read", "q": "わたし＿＿ がくせいです。（我是學生）", "options": ["を", "は", "へ", "で"], "ans": 1, "explain": "主題助詞用 は（讀 wa）。"}, {"type": "read", "q": "ほん＿＿ よみます。（讀書）", "options": ["が", "に", "を", "と"], "ans": 2, "explain": "受詞助詞用 を。"}, {"type": "read", "q": "がっこう＿＿ いきます。（去學校）", "options": ["へ", "を", "は", "も"], "ans": 0, "explain": "移動方向用 へ（或 に）。"}, {"type": "read", "q": "「食べる」的過去式（禮貌體）是？", "options": ["たべます", "たべました", "たべません", "たべて"], "ans": 1, "explain": "ます形過去式是 〜ました，所以是 たべました。"}, {"type": "read", "q": "「行く」的て形是？", "options": ["いいて", "いって", "いきて", "いくて"], "ans": 1, "explain": "行く 是例外，て形是 いって。"}, {"type": "read", "q": "きのう ともだちに ＿＿＿。（昨天見了朋友）", "options": ["あいます", "あいました", "あいたいです", "あいません"], "ans": 1, "explain": "きのう 是「昨天」，要用過去式 あいました。"}, {"type": "read", "q": "「多少錢？」的日文是？", "options": ["なんじですか", "いくらですか", "どこですか", "だれですか"], "ans": 1, "explain": "いくらですか 問價格；なんじですか 問時間。"}, {"type": "read", "q": "短句理解：あめが ふっています。そとへ いきません。意思最接近？", "options": ["雨停了，所以出門。", "正在下雨，所以不出門。", "想去看雨。", "外面沒有下雨。"], "ans": 1, "explain": "ふっています 是「正在下」，いきません 是「不去」。"}];
+
+var answered = 0, correct = 0;
+function renderQuiz(){
+  var box = document.getElementById('quiz');
+  QUESTIONS.forEach(function(q, qi){
+    var card = document.createElement('div'); card.className = 'card';
+    var h = document.createElement('h3');
+    h.textContent = (qi+1) + '. ' + (q.type === 'listen' ? '【聽力】' : '【閱讀】') + q.q;
+    card.appendChild(h);
+    if (q.type === 'listen'){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'speak'; b.textContent = '🔊 播放題目';
+      b.onclick = function(){ speak(q.audio); };
+      card.appendChild(b);
+    }
+    q.options.forEach(function(opt, oi){
+      var btnEl = document.createElement('button');
+      btnEl.type = 'button'; btnEl.className = 'opt';
+      btnEl.textContent = '①②③④'[oi] + ' ' + opt;
+      btnEl.onclick = function(){ answer(card, q, oi, btnEl); };
+      card.appendChild(btnEl);
+    });
+    var ex = document.createElement('div'); ex.className = 'explain';
+    ex.textContent = '解析：' + q.explain + (q.type === 'listen' ? '（音檔內容：' + q.audio + '）' : '');
+    card.appendChild(ex);
+    box.appendChild(card);
+  });
+}
+function answer(card, q, oi, btnEl){
+  if (card.dataset.done) return;
+  card.dataset.done = '1';
+  answered++;
+  var opts = card.querySelectorAll('.opt');
+  opts[q.ans].classList.add('correct');
+  if (oi === q.ans){ correct++; } else { btnEl.classList.add('wrong'); }
+  card.querySelector('.explain').style.display = 'block';
+  document.getElementById('score').textContent =
+    '已答 ' + answered + ' / ' + QUESTIONS.length + ' 題，答對 ' + correct + ' 題' +
+    (answered === QUESTIONS.length ? ' — 完成！' : '');
+}
+document.addEventListener('DOMContentLoaded', renderQuiz);
+</script>
+
+</main>
+<footer><div class="wrap">每天一點點，慢慢累積。がんばって！</div></footer>
+<script src="app.js?v=1"></script>
+</body>
+</html>

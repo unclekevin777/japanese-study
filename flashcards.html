@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>單字閃卡｜日文學習</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg width="22" height="22" viewBox="0 0 100 100" style="vertical-align:-4px" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="8" fill="#fff" stroke="#ddd"/><circle cx="50" cy="50" r="24" fill="#bc002d"/></svg> 日文學習 <span>JLPT N5–N3</span></div><nav><a href="index.html">首頁</a><a href="kana.html">五十音</a><a href="pronunciation.html">發音規則</a><a href="vocabulary.html">N5單字</a><a href="grammar.html">N5文法</a><a href="vocabulary2.html">N4單字</a><a href="grammar2.html">N4文法</a><a href="vocabulary3.html">N3單字</a><a href="grammar3.html">N3文法</a><a href="flashcards.html" class=active>單字閃卡</a><a href="practice.html">測驗N5</a><a href="practice2.html">測驗N4–N3</a></nav></div></header>
+<main class="wrap">
+<h1>單字閃卡</h1>
+<p class="lead">共 150 張（N5、N4、N3 各 50 張代表字）。點卡片翻面看讀音、中文與英文，按 🔊 聽發音。可依級別篩選或洗牌。</p>
+<style>
+.flash-controls{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px}
+.flash-card{text-align:center;padding:36px 18px;cursor:pointer}
+.flash-front{font-size:44px;font-weight:700;line-height:1.3}
+.flash-back{display:none;font-size:22px;margin-top:12px;line-height:1.6}
+.flash-nav{text-align:center;margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+</style>
+<div class="flash-controls">
+<button type="button" class="speak" onclick="setLevel(0)">全部</button>
+<button type="button" class="speak" onclick="setLevel(5)">N5</button>
+<button type="button" class="speak" onclick="setLevel(4)">N4</button>
+<button type="button" class="speak" onclick="setLevel(3)">N3</button>
+<button type="button" class="speak" onclick="shuffleCards()">🔀 洗牌</button>
+</div>
+<p class="score" id="fc-pos"></p>
+<div class="card flash-card" id="fc-card" onclick="flipCard()">
+<div class="meta" id="fc-level"></div>
+<div class="flash-front" id="fc-front"></div>
+<div class="flash-back" id="fc-back"></div>
+<div class="meta">點卡片翻面</div>
+</div>
+<div class="flash-nav">
+<button type="button" class="speak" onclick="moveCard(-1)">⬅ 上一張</button>
+<button type="button" class="speak" id="fc-speak">🔊 發音</button>
+<button type="button" class="speak" onclick="moveCard(1)">下一張 ➡</button>
+</div>
+<h2>學習進度勾選</h2>
+<p class="lead">勾選會存在這台裝置的瀏覽器裡，下次打開還在。</p>
+<div class="card" id="progress-box"></div>
+<script>
+var CARDS = [{"ja": "私", "reading": "わたし", "zh": "我", "en": "I", "level": 5}, {"ja": "学生", "reading": "がくせい", "zh": "學生", "en": "student", "level": 5}, {"ja": "先生", "reading": "せんせい", "zh": "老師", "en": "teacher", "level": 5}, {"ja": "友達", "reading": "ともだち", "zh": "朋友", "en": "friend", "level": 5}, {"ja": "家族", "reading": "かぞく", "zh": "家人", "en": "family", "level": 5}, {"ja": "学校", "reading": "がっこう", "zh": "學校", "en": "school", "level": 5}, {"ja": "電車", "reading": "でんしゃ", "zh": "電車", "en": "train", "level": 5}, {"ja": "駅", "reading": "えき", "zh": "車站", "en": "station", "level": 5}, {"ja": "今日", "reading": "きょう", "zh": "今天", "en": "today", "level": 5}, {"ja": "明日", "reading": "あした", "zh": "明天", "en": "tomorrow", "level": 5}, {"ja": "昨日", "reading": "きのう", "zh": "昨天", "en": "yesterday", "level": 5}, {"ja": "朝", "reading": "あさ", "zh": "早上", "en": "morning", "level": 5}, {"ja": "夜", "reading": "よる", "zh": "夜晚", "en": "night", "level": 5}, {"ja": "天気", "reading": "てんき", "zh": "天氣", "en": "weather", "level": 5}, {"ja": "雨", "reading": "あめ", "zh": "雨", "en": "rain", "level": 5}, {"ja": "水", "reading": "みず", "zh": "水", "en": "water", "level": 5}, {"ja": "お茶", "reading": "おちゃ", "zh": "茶", "en": "tea", "level": 5}, {"ja": "ご飯", "reading": "ごはん", "zh": "飯", "en": "rice; meal", "level": 5}, {"ja": "魚", "reading": "さかな", "zh": "魚", "en": "fish", "level": 5}, {"ja": "肉", "reading": "にく", "zh": "肉", "en": "meat", "level": 5}, {"ja": "果物", "reading": "くだもの", "zh": "水果", "en": "fruit", "level": 5}, {"ja": "野菜", "reading": "やさい", "zh": "蔬菜", "en": "vegetable", "level": 5}, {"ja": "店", "reading": "みせ", "zh": "商店", "en": "shop", "level": 5}, {"ja": "お金", "reading": "おかね", "zh": "錢", "en": "money", "level": 5}, {"ja": "本", "reading": "ほん", "zh": "書", "en": "book", "level": 5}, {"ja": "新聞", "reading": "しんぶん", "zh": "報紙", "en": "newspaper", "level": 5}, {"ja": "映画", "reading": "えいが", "zh": "電影", "en": "movie", "level": 5}, {"ja": "音楽", "reading": "おんがく", "zh": "音樂", "en": "music", "level": 5}, {"ja": "写真", "reading": "しゃしん", "zh": "照片", "en": "photo", "level": 5}, {"ja": "部屋", "reading": "へや", "zh": "房間", "en": "room", "level": 5}, {"ja": "家", "reading": "いえ", "zh": "房子；家", "en": "house; home", "level": 5}, {"ja": "車", "reading": "くるま", "zh": "車", "en": "car", "level": 5}, {"ja": "自転車", "reading": "じてんしゃ", "zh": "腳踏車", "en": "bicycle", "level": 5}, {"ja": "行く", "reading": "いく", "zh": "去", "en": "to go", "level": 5}, {"ja": "来る", "reading": "くる", "zh": "來", "en": "to come", "level": 5}, {"ja": "見る", "reading": "みる", "zh": "看", "en": "to see", "level": 5}, {"ja": "聞く", "reading": "きく", "zh": "聽；問", "en": "to listen; ask", "level": 5}, {"ja": "読む", "reading": "よむ", "zh": "讀", "en": "to read", "level": 5}, {"ja": "書く", "reading": "かく", "zh": "寫", "en": "to write", "level": 5}, {"ja": "話す", "reading": "はなす", "zh": "說話", "en": "to speak", "level": 5}, {"ja": "買う", "reading": "かう", "zh": "買", "en": "to buy", "level": 5}, {"ja": "食べる", "reading": "たべる", "zh": "吃", "en": "to eat", "level": 5}, {"ja": "飲む", "reading": "のむ", "zh": "喝", "en": "to drink", "level": 5}, {"ja": "会う", "reading": "あう", "zh": "見面", "en": "to meet", "level": 5}, {"ja": "大きい", "reading": "おおきい", "zh": "大的", "en": "big", "level": 5}, {"ja": "小さい", "reading": "ちいさい", "zh": "小的", "en": "small", "level": 5}, {"ja": "新しい", "reading": "あたらしい", "zh": "新的", "en": "new", "level": 5}, {"ja": "古い", "reading": "ふるい", "zh": "舊的", "en": "old", "level": 5}, {"ja": "高い", "reading": "たかい", "zh": "貴的；高的", "en": "expensive; high", "level": 5}, {"ja": "安い", "reading": "やすい", "zh": "便宜的", "en": "cheap", "level": 5}, {"ja": "予定", "reading": "よてい", "zh": "預定", "en": "plan; schedule", "level": 4}, {"ja": "経験", "reading": "けいけん", "zh": "經驗", "en": "experience", "level": 4}, {"ja": "準備", "reading": "じゅんび", "zh": "準備", "en": "preparation", "level": 4}, {"ja": "連絡", "reading": "れんらく", "zh": "聯絡", "en": "contact", "level": 4}, {"ja": "約束", "reading": "やくそく", "zh": "約定", "en": "promise", "level": 4}, {"ja": "相談", "reading": "そうだん", "zh": "商量", "en": "consultation", "level": 4}, {"ja": "紹介", "reading": "しょうかい", "zh": "介紹", "en": "introduction", "level": 4}, {"ja": "説明", "reading": "せつめい", "zh": "說明", "en": "explanation", "level": 4}, {"ja": "質問", "reading": "しつもん", "zh": "問題", "en": "question", "level": 4}, {"ja": "答え", "reading": "こたえ", "zh": "答案", "en": "answer", "level": 4}, {"ja": "仕方", "reading": "しかた", "zh": "做法；方法", "en": "way; method", "level": 4}, {"ja": "理由", "reading": "りゆう", "zh": "理由", "en": "reason", "level": 4}, {"ja": "気持ち", "reading": "きもち", "zh": "心情", "en": "feeling", "level": 4}, {"ja": "心配", "reading": "しんぱい", "zh": "擔心", "en": "worry", "level": 4}, {"ja": "安心する", "reading": "あんしんする", "zh": "放心", "en": "to feel relieved", "level": 4}, {"ja": "便利", "reading": "べんり", "zh": "方便", "en": "convenient", "level": 4}, {"ja": "不便", "reading": "ふべん", "zh": "不方便", "en": "inconvenient", "level": 4}, {"ja": "安全な", "reading": "あんぜんな", "zh": "安全的", "en": "safe", "level": 4}, {"ja": "危険", "reading": "きけん", "zh": "危險", "en": "danger", "level": 4}, {"ja": "簡単", "reading": "かんたん", "zh": "簡單", "en": "simple", "level": 4}, {"ja": "複雑な", "reading": "ふくざつな", "zh": "複雜的", "en": "complex", "level": 4}, {"ja": "大切", "reading": "たいせつ", "zh": "重要；珍惜", "en": "important; precious", "level": 4}, {"ja": "必要だ", "reading": "ひつようだ", "zh": "必要的", "en": "necessary", "level": 4}, {"ja": "十分", "reading": "じゅうぶん", "zh": "足夠", "en": "enough", "level": 4}, {"ja": "特別な", "reading": "とくべつな", "zh": "特別的", "en": "special", "level": 4}, {"ja": "有名", "reading": "ゆうめい", "zh": "有名", "en": "famous", "level": 4}, {"ja": "元気", "reading": "げんき", "zh": "有精神；健康", "en": "healthy; energetic", "level": 4}, {"ja": "忙しい", "reading": "いそがしい", "zh": "忙碌的", "en": "busy", "level": 4}, {"ja": "暇", "reading": "ひま", "zh": "有空", "en": "free time", "level": 4}, {"ja": "楽しい", "reading": "たのしい", "zh": "快樂的", "en": "enjoyable", "level": 4}, {"ja": "嬉しい", "reading": "うれしい", "zh": "高興的", "en": "glad", "level": 4}, {"ja": "悲しい", "reading": "かなしい", "zh": "悲傷的", "en": "sad", "level": 4}, {"ja": "照れる", "reading": "てれる", "zh": "害羞", "en": "to feel shy", "level": 4}, {"ja": "始める", "reading": "はじめる", "zh": "開始", "en": "to begin", "level": 4}, {"ja": "終わる", "reading": "おわる", "zh": "結束", "en": "to end", "level": 4}, {"ja": "続ける", "reading": "つづける", "zh": "持續", "en": "to continue", "level": 4}, {"ja": "決める", "reading": "きめる", "zh": "決定", "en": "to decide", "level": 4}, {"ja": "選ぶ", "reading": "えらぶ", "zh": "選擇", "en": "to choose", "level": 4}, {"ja": "調べる", "reading": "しらべる", "zh": "調查", "en": "to look up", "level": 4}, {"ja": "集める", "reading": "あつめる", "zh": "收集", "en": "to collect", "level": 4}, {"ja": "届ける", "reading": "とどける", "zh": "送達", "en": "to deliver", "level": 4}, {"ja": "伝える", "reading": "つたえる", "zh": "傳達", "en": "to convey", "level": 4}, {"ja": "教える", "reading": "おしえる", "zh": "教；告訴", "en": "to teach; tell", "level": 4}, {"ja": "習う", "reading": "ならう", "zh": "學習", "en": "to learn", "level": 4}, {"ja": "働く", "reading": "はたらく", "zh": "工作", "en": "to work", "level": 4}, {"ja": "休む", "reading": "やすむ", "zh": "休息", "en": "to rest", "level": 4}, {"ja": "旅行", "reading": "りょこう", "zh": "旅行", "en": "travel", "level": 4}, {"ja": "出発", "reading": "しゅっぱつ", "zh": "出發", "en": "departure", "level": 4}, {"ja": "到着", "reading": "とうちゃく", "zh": "抵達", "en": "arrival", "level": 4}, {"ja": "迎える", "reading": "むかえる", "zh": "迎接", "en": "to welcome", "level": 4}, {"ja": "制度", "reading": "せいど", "zh": "制度", "en": "system", "level": 3}, {"ja": "社会保障", "reading": "しゃかいほしょう", "zh": "社會保障", "en": "social security", "level": 3}, {"ja": "経済", "reading": "けいざい", "zh": "經濟", "en": "economy", "level": 3}, {"ja": "景気", "reading": "けいき", "zh": "景氣", "en": "business conditions", "level": 3}, {"ja": "政治", "reading": "せいじ", "zh": "政治", "en": "politics", "level": 3}, {"ja": "政府", "reading": "せいふ", "zh": "政府", "en": "government", "level": 3}, {"ja": "技術", "reading": "ぎじゅつ", "zh": "技術", "en": "technology", "level": 3}, {"ja": "情報", "reading": "じょうほう", "zh": "資訊", "en": "information", "level": 3}, {"ja": "教育", "reading": "きょういく", "zh": "教育", "en": "education", "level": 3}, {"ja": "学習", "reading": "がくしゅう", "zh": "學習", "en": "learning", "level": 3}, {"ja": "環境", "reading": "かんきょう", "zh": "環境", "en": "environment", "level": 3}, {"ja": "自然", "reading": "しぜん", "zh": "自然", "en": "nature", "level": 3}, {"ja": "医療", "reading": "いりょう", "zh": "醫療", "en": "medical care", "level": 3}, {"ja": "診察", "reading": "しんさつ", "zh": "診察", "en": "medical examination", "level": 3}, {"ja": "心理", "reading": "しんり", "zh": "心理", "en": "psychology; mental state", "level": 3}, {"ja": "性格", "reading": "せいかく", "zh": "性格", "en": "personality", "level": 3}, {"ja": "文化", "reading": "ぶんか", "zh": "文化", "en": "culture", "level": 3}, {"ja": "芸術", "reading": "げいじゅつ", "zh": "藝術", "en": "art", "level": 3}, {"ja": "報道", "reading": "ほうどう", "zh": "報導", "en": "news reporting", "level": 3}, {"ja": "記者", "reading": "きしゃ", "zh": "記者", "en": "reporter", "level": 3}, {"ja": "職場", "reading": "しょくば", "zh": "職場", "en": "workplace", "level": 3}, {"ja": "業務", "reading": "ぎょうむ", "zh": "業務", "en": "work duties", "level": 3}, {"ja": "概念", "reading": "がいねん", "zh": "概念", "en": "concept", "level": 3}, {"ja": "観点", "reading": "かんてん", "zh": "觀點", "en": "viewpoint", "level": 3}, {"ja": "実施する", "reading": "じっしする", "zh": "實施", "en": "to implement", "level": 3}, {"ja": "実行する", "reading": "じっこうする", "zh": "執行", "en": "to carry out", "level": 3}, {"ja": "適切", "reading": "てきせつ", "zh": "恰當", "en": "appropriate", "level": 3}, {"ja": "妥当", "reading": "だとう", "zh": "妥當", "en": "valid; reasonable", "level": 3}, {"ja": "特に", "reading": "とくに", "zh": "特別是", "en": "especially", "level": 3}, {"ja": "主に", "reading": "おもに", "zh": "主要地", "en": "mainly", "level": 3}, {"ja": "気になる", "reading": "きになる", "zh": "在意", "en": "to be concerned about", "level": 3}, {"ja": "気をつける", "reading": "きをつける", "zh": "小心", "en": "to be careful", "level": 3}, {"ja": "生活費", "reading": "せいかつひ", "zh": "生活費", "en": "cost of living", "level": 3}, {"ja": "家計", "reading": "かけい", "zh": "家計", "en": "household finances", "level": 3}, {"ja": "交通", "reading": "こうつう", "zh": "交通", "en": "transportation", "level": 3}, {"ja": "公共交通", "reading": "こうきょうこうつう", "zh": "大眾運輸", "en": "public transportation", "level": 3}, {"ja": "愛情", "reading": "あいじょう", "zh": "愛情", "en": "affection; love", "level": 3}, {"ja": "友情", "reading": "ゆうじょう", "zh": "友情", "en": "friendship", "level": 3}, {"ja": "思考", "reading": "しこう", "zh": "思考", "en": "thinking", "level": 3}, {"ja": "判断力", "reading": "はんだんりょく", "zh": "判斷力", "en": "judgment", "level": 3}, {"ja": "権利", "reading": "けんり", "zh": "權利", "en": "rights", "level": 3}, {"ja": "物価", "reading": "ぶっか", "zh": "物價", "en": "prices", "level": 3}, {"ja": "人工知能", "reading": "じんこうちのう", "zh": "人工智慧", "en": "artificial intelligence", "level": 3}, {"ja": "温暖化", "reading": "おんだんか", "zh": "暖化", "en": "global warming", "level": 3}, {"ja": "不安", "reading": "ふあん", "zh": "不安", "en": "anxiety", "level": 3}, {"ja": "担当", "reading": "たんとう", "zh": "負責", "en": "being in charge", "level": 3}, {"ja": "範囲", "reading": "はんい", "zh": "範圍", "en": "range", "level": 3}, {"ja": "正確", "reading": "せいかく", "zh": "正確", "en": "accurate", "level": 3}, {"ja": "気がつく", "reading": "きがつく", "zh": "察覺", "en": "to notice", "level": 3}, {"ja": "決断", "reading": "けつだん", "zh": "決斷", "en": "decision", "level": 3}];
+var view = CARDS.slice(), idx = 0, flipped = false;
+function renderCard(){
+  if (!view.length) return;
+  var c = view[idx];
+  document.getElementById('fc-level').textContent = 'JLPT N' + c.level;
+  document.getElementById('fc-front').textContent = c.ja;
+  var back = document.getElementById('fc-back');
+  back.textContent = c.reading + '｜' + c.zh + '｜' + c.en;
+  back.style.display = flipped ? 'block' : 'none';
+  document.getElementById('fc-pos').textContent = '第 ' + (idx+1) + ' / ' + view.length + ' 張';
+  document.getElementById('fc-speak').onclick = function(e){ e.stopPropagation(); speak(c.reading); };
+}
+function flipCard(){ flipped = !flipped; renderCard(); }
+function moveCard(d){ idx = (idx + d + view.length) % view.length; flipped = false; renderCard(); }
+function setLevel(l){ view = l ? CARDS.filter(function(c){ return c.level === l; }) : CARDS.slice(); idx = 0; flipped = false; renderCard(); }
+function shuffleCards(){
+  for (var i = view.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = view[i]; view[i] = view[j]; view[j] = t; }
+  idx = 0; flipped = false; renderCard();
+}
+var PROGRESS = [
+  ['kana','五十音'],['pronunciation','發音規則'],
+  ['vocab5','N5 單字'],['grammar5','N5 文法'],['practice5','測驗 N5'],
+  ['vocab4','N4 單字'],['grammar4','N4 文法'],
+  ['vocab3','N3 單字'],['grammar3','N3 文法與寫作句型'],['practice43','測驗 N4–N3']
+];
+function renderProgress(){
+  var box = document.getElementById('progress-box');
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('japanese-study-progress') || '{}'); } catch(e) {}
+  box.innerHTML = '';
+  PROGRESS.forEach(function(item){
+    var label = document.createElement('label');
+    label.style.display = 'block'; label.style.padding = '6px 0'; label.style.fontSize = '17px';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = !!saved[item[0]];
+    cb.onchange = function(){
+      saved[item[0]] = cb.checked;
+      try { localStorage.setItem('japanese-study-progress', JSON.stringify(saved)); } catch(e) {}
+    };
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(' ' + item[1]));
+    box.appendChild(label);
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){ renderCard(); renderProgress(); });
+</script>
+
+</main>
+<footer><div class="wrap">每天一點點，慢慢累積。がんばって！</div></footer>
+<script src="app.js?v=1"></script>
+</body>
+</html>
